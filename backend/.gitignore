@@ -1,0 +1,60 @@
+# .gitignore for Backend
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.iml
+
+# Build
+*.o
+*.so
+*.dylib
+
+# Maven
+.m2/
+dependency-reduced-pom.xml
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+.flattened-pom.xml
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+pgdata/
+.postgres/
+
+# Environment
+.env
+.env.local
+*.properties
+
+# Application
+/src/main/resources/application-dev.properties
+/src/main/resources/application-prod.properties
+
+# Runtime
+rebel.xml

@@ -1,0 +1,53 @@
+# Root .gitignore
+.DS_Store
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Build
+target/
+dist/
+build/
+node_modules/
+/node_modules/
+
+# Logs
+*.log
+logs/
+
+# OS
+Thumbs.db
+
+# Backend
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Frontend
+.cache/
+.eslintcache
+
+# Database
+.postgres/
+pgdata/
+
+# Docker
+.dockerignore
+
+# Ollama
+.ollama/
+ollama_data/

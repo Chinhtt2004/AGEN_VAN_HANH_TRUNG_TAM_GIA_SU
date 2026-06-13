@@ -1,0 +1,93 @@
+# Backend Configuration Example
+# Copy này sang application.properties để sử dụng
+
+# =======================
+# Server Configuration
+# =======================
+server.port=8080
+server.servlet.context-path=/api
+server.compression.enabled=true
+server.compression.min-response-size=1024
+
+# =======================
+# Database Configuration
+# =======================
+spring.datasource.url=jdbc:postgresql://localhost:5432/tutoring_advisor
+spring.datasource.username=postgres
+spring.datasource.password=postgres
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# Connection Pool
+spring.datasource.hikari.maximum-pool-size=10
+spring.datasource.hikari.minimum-idle=5
+spring.datasource.hikari.connection-timeout=20000
+spring.datasource.hikari.idle-timeout=300000
+spring.datasource.hikari.max-lifetime=1200000
+
+# =======================
+# JPA/Hibernate Configuration
+# =======================
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.jdbc.batch_size=20
+spring.jpa.properties.hibernate.order_inserts=true
+spring.jpa.properties.hibernate.order_updates=true
+
+# =======================
+# Logging Configuration
+# =======================
+logging.level.root=WARN
+logging.level.com.tutoring.advisor=INFO
+logging.level.org.springframework.web=DEBUG
+logging.level.org.hibernate.SQL=INFO
+logging.level.org.hibernate.type.descriptor.sql.BasicBinder=TRACE
+logging.pattern.console=%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n
+logging.file.name=logs/application.log
+logging.file.max-size=10MB
+logging.file.max-history=10
+
+# =======================
+# AI Configuration (Ollama)
+# =======================
+ai.ollama.url=http://localhost:11434
+ai.ollama.model=qwen3
+ai.ollama.timeout=30000
+ai.ollama.temperature=0.7
+ai.ollama.top-k=40
+ai.ollama.top-p=0.9
+
+# =======================
+# Application Configuration
+# =======================
+app.name=Parent Advisor Agent
+app.version=1.0.0
+app.description=AI-powered parent advisor system for tutoring center
+
+# =======================
+# CORS Configuration
+# =======================
+cors.allowed-origins=http://localhost:3000,http://localhost:3001
+cors.allowed-methods=GET,POST,PUT,DELETE,OPTIONS
+cors.allowed-headers=*
+cors.allow-credentials=true
+cors.max-age=3600
+
+# =======================
+# Production Configuration
+# =======================
+# Uncomment below for production deployment
+
+# spring.datasource.url=jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+# spring.datasource.username=${DB_USER}
+# spring.datasource.password=${DB_PASSWORD}
+
+# ai.ollama.url=${OLLAMA_URL}
+# ai.ollama.model=${OLLAMA_MODEL}
+
+# logging.level.root=INFO
+# logging.level.com.tutoring.advisor=INFO
+# server.ssl.enabled=true
+# server.ssl.key-store=${SSL_KEYSTORE}
+# server.ssl.key-store-password=${SSL_PASSWORD}
