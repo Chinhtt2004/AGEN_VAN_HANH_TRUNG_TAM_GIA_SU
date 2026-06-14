@@ -75,3 +75,7 @@ uvicorn app.main:app --reload
 ```
 
 Cần PostgreSQL đang chạy và `DATABASE_URL` đúng trong `.env`.
+
+
+## Port fix note
+Frontend is forced to run on container port 5173 via `frontend/package.json`, `frontend/vite.config.ts`, and `frontend/Dockerfile`. Docker Compose maps `5173:5173`. If Docker still logs port 3000, rebuild without cache: `docker compose down -v && docker compose build --no-cache frontend && docker compose up -d`.
