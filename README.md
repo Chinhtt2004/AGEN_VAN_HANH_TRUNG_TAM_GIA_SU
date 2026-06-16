@@ -6,6 +6,7 @@ Repo đã được chuẩn hóa theo hướng sản phẩm thật:
 - `backend/`: FastAPI + SQLAlchemy + PostgreSQL API.
 - `docs/`: báo cáo đề tài.
 - `docker-compose.yml`: chạy frontend, backend và PostgreSQL.
+- `.env`: file môi trường dùng chung toàn bộ repo.
 
 ## Tài khoản mặc định
 
@@ -13,6 +14,29 @@ Repo đã được chuẩn hóa theo hướng sản phẩm thật:
 Email: admin@example.com
 Password: admin123
 ```
+
+## Cấu hình `.env` ở root
+
+Repo dùng **một file `.env` ở thư mục root** cho Postgres, backend và frontend.
+
+```bash
+cp .env.example .env
+```
+
+Trên Windows PowerShell:
+
+```powershell
+copy .env.example .env
+```
+
+Muốn dùng AI thật, mở file `.env` ở root và điền:
+
+```env
+GEMINI_API_KEY=AIza...
+GEMINI_MODEL=gemini-2.5-flash
+```
+
+Không cần tạo `backend/.env` hoặc `frontend/.env` nữa.
 
 ## Chạy bằng Docker Compose
 
@@ -27,15 +51,23 @@ Sau khi chạy:
 - Swagger: http://localhost:8000/docs
 - PostgreSQL: localhost:5432
 
-## Cấu hình AI
+Nếu vừa sửa `.env`, cần restart container:
 
-Backend mặc định vẫn chạy nếu chưa có `OPENAI_API_KEY`. Khi chưa cấu hình key, các endpoint AI sẽ trả fallback deterministic để hệ thống không lỗi.
+```bash
+docker compose down
+docker compose up -d --build
+```
 
-Muốn dùng AI thật, tạo file `backend/.env` hoặc sửa biến môi trường:
+Kiểm tra backend đã nhận Gemini key chưa:
 
-```env
-OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-4o-mini
+```bash
+docker compose exec backend python -c "import os; print(bool(os.getenv('GEMINI_API_KEY')), os.getenv('GEMINI_MODEL'))"
+```
+
+Hoặc mở:
+
+```txt
+http://localhost:8000/health
 ```
 
 ## Các module đã nối API thật
@@ -55,27 +87,49 @@ OPENAI_MODEL=gpt-4o-mini
 - AI Marketing
 - Chatbot test endpoint
 
+## Seed dữ liệu demo 1 năm
+
+Sau khi chạy Docker Compose:
+
+```bash
+docker compose exec backend python -m app.seed_demo_year --reset
+```
+
+Tùy chỉnh số lượng:
+
+```bash
+docker compose exec backend python -m app.seed_demo_year --reset --students 250 --tutors 120 --classes 300 --ai-logs 600
+```
+
 ## Chạy riêng frontend
+
+Frontend local vẫn đọc `VITE_API_URL` từ root `.env` nếu chạy từ root bằng Docker. Nếu chạy thủ công trong thư mục frontend, export biến môi trường hoặc dùng mặc định `http://localhost:8000/api`.
 
 ```bash
 cd frontend
-cp .env.example .env
 npm install
 npm run dev
 ```
 
 ## Chạy riêng backend
 
+Backend ưu tiên đọc biến môi trường hệ thống, sau đó đọc `../.env` hoặc `.env` nếu chạy local.
+
 ```bash
 cd backend
-cp .env.example .env
 pip install -r requirements.txt
 python -m app.seed
 uvicorn app.main:app --reload
 ```
 
-Cần PostgreSQL đang chạy và `DATABASE_URL` đúng trong `.env`.
-
+Cần PostgreSQL đang chạy và `DATABASE_URL` đúng.
 
 ## Port fix note
-Frontend is forced to run on container port 5173 via `frontend/package.json`, `frontend/vite.config.ts`, and `frontend/Dockerfile`. Docker Compose maps `5173:5173`. If Docker still logs port 3000, rebuild without cache: `docker compose down -v && docker compose build --no-cache frontend && docker compose up -d`.
+
+Frontend được ép chạy container port 5173 qua `frontend/package.json`, `frontend/vite.config.ts`, và `frontend/Dockerfile`. Docker Compose maps `5173:5173`. Nếu Docker vẫn log port 3000, rebuild không cache:
+
+```bash
+docker compose down -v
+docker compose build --no-cache frontend
+docker compose up -d
+```

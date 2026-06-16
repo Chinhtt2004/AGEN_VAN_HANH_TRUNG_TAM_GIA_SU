@@ -35,8 +35,9 @@ export const MarketingPage: React.FC = () => {
         salary: Number(form.salary || 0),
       });
       setResult(data);
-    } catch (err) {
-      setError('Không thể sinh nội dung AI. Kiểm tra backend hoặc OPENAI_API_KEY.');
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail;
+      setError(detail || 'Không thể sinh nội dung AI. Kiểm tra backend, token đăng nhập hoặc GEMINI_API_KEY.');
     } finally {
       setIsGenerating(false);
     }

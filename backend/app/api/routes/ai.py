@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -14,6 +14,14 @@ router = APIRouter(prefix='/ai', tags=['ai'], dependencies=[Depends(get_current_
 def generate_marketing(payload: MarketingRequest, db: Session = Depends(get_db)):
     input_data = payload.model_dump()
     output = generate_marketing_content(input_data)
+    # Safety net: Gemini may still return hashtags as a list.
+    # Normalize before logging/response so FastAPI response validation never crashes.
+    if isinstance(output.get('hashtags'), list):
+        output['hashtags'] = ' '.join(str(item).strip() for item in output['hashtags'] if str(item).strip())
+    if output.get('hashtags') is None:
+        output['hashtags'] = ''
+    if isinstance(output.get('title_suggestions'), str):
+        output['title_suggestions'] = [item.strip(' -•\t') for item in output['title_suggestions'].replace(';', '\n').split('\n') if item.strip(' -•\t')]
     db.add(AILog(type='marketing', input=input_data, output=output))
     db.commit()
     return output

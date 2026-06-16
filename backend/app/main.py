@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import ai, applications, auth, classes, dashboard, payments, students, tutors
 from app.core.config import settings
 from app.core.database import Base, engine
+from app.services.ai_provider import ai_provider
 from app import models  # noqa: F401
 
 app = FastAPI(title=settings.APP_NAME)
@@ -24,7 +25,13 @@ def on_startup():
 
 @app.get('/health')
 def health_check():
-    return {'status': 'ok'}
+    return {
+        'status': 'ok',
+        'ai_enabled': ai_provider.enabled,
+        'ai_provider': ai_provider.provider,
+        'gemini_model': ai_provider.model,
+        'gemini_key_prefix': ai_provider.api_key[:7] + '...' if ai_provider.api_key else None,
+    }
 
 
 app.include_router(auth.router, prefix='/api')

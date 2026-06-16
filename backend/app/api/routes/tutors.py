@@ -2,6 +2,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from pypdf import PdfReader
+from docx import Document
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -16,14 +17,62 @@ from app.services.serializers import stringify_id
 router = APIRouter(prefix='/tutors', tags=['tutors'], dependencies=[Depends(get_current_user)])
 
 
+def _ensure_list(value):
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return [str(item).strip() for item in value if str(item).strip()]
+    if isinstance(value, str):
+        import re
+        return [item.strip(' -•\t') for item in re.split(r'[\n;,]+', value) if item.strip(' -•\t')]
+    return []
+
+
+def _ensure_int(value, default=0, min_value=None, max_value=None):
+    try:
+        if isinstance(value, str):
+            import re
+            match = re.search(r'-?\d+', value)
+            value = match.group(0) if match else default
+        result = int(float(value))
+    except (TypeError, ValueError):
+        result = default
+    if min_value is not None:
+        result = max(min_value, result)
+    if max_value is not None:
+        result = min(max_value, result)
+    return result
+
+
+def _normalize_cv_response(analysis: dict, tutor: Tutor) -> dict:
+    return {
+        'full_name': analysis.get('full_name') or tutor.full_name,
+        'university': analysis.get('university') or tutor.university,
+        'major': analysis.get('major') or tutor.major,
+        'subjects': _ensure_list(analysis.get('subjects') or tutor.subjects),
+        'areas': _ensure_list(analysis.get('areas') or tutor.areas),
+        'experience_years': _ensure_int(analysis.get('experience_years'), tutor.experience_years, 0, 60),
+        'strengths': _ensure_list(analysis.get('strengths')),
+        'profile_score': _ensure_int(analysis.get('profile_score'), tutor.profile_score, 0, 100),
+        'summary': str(analysis.get('summary') or ''),
+    }
+
+
 def _read_upload_text(file_path: Path) -> str:
     if not file_path.exists():
         return ''
-    if file_path.suffix.lower() == '.pdf':
-        reader = PdfReader(str(file_path))
-        return '\n'.join(page.extract_text() or '' for page in reader.pages)
-    if file_path.suffix.lower() in {'.txt', '.md', '.csv'}:
-        return file_path.read_text(encoding='utf-8', errors='ignore')
+    suffix = file_path.suffix.lower()
+    try:
+        if suffix == '.pdf':
+            reader = PdfReader(str(file_path))
+            return '\n'.join(page.extract_text() or '' for page in reader.pages).strip()
+        if suffix == '.docx':
+            document = Document(str(file_path))
+            return '\n'.join(paragraph.text for paragraph in document.paragraphs).strip()
+        if suffix in {'.txt', '.md', '.csv'}:
+            return file_path.read_text(encoding='utf-8', errors='ignore').strip()
+    except Exception:
+        return ''
     return ''
 
 
@@ -105,8 +154,10 @@ def analyze_cv(tutor_id: int, db: Session = Depends(get_db)):
             'profile_score': tutor.profile_score,
         },
     )
+    analysis = _normalize_cv_response(analysis, tutor)
     tutor.cv_analysis = analysis
-    tutor.profile_score = int(analysis.get('profile_score') or tutor.profile_score)
+    tutor.profile_score = analysis['profile_score']
+
     db.add(AILog(type='cv_analysis', input={'tutor_id': tutor_id}, output=analysis))
     db.commit()
     return analysis

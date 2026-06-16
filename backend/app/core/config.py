@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8', extra='ignore')
+    model_config = SettingsConfigDict(env_file=('../.env', '.env'), env_file_encoding='utf-8', extra='ignore')
 
     APP_NAME: str = 'AI Tutor Center API'
     ENVIRONMENT: str = 'development'
@@ -14,8 +14,8 @@ class Settings(BaseSettings):
     # Keep this as a plain string so Docker/.env can use a simple comma-separated value.
     # Example: BACKEND_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
     BACKEND_CORS_ORIGINS: str = 'http://localhost:5173,http://127.0.0.1:5173'
-    OPENAI_API_KEY: str | None = None
-    OPENAI_MODEL: str = 'gpt-4o-mini'
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = 'gemini-2.5-flash'
     UPLOAD_DIR: str = 'uploads'
 
     @property

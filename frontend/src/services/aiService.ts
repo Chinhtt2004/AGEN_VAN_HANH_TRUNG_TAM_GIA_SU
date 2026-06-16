@@ -25,8 +25,12 @@ export interface ChatbotResult {
 
 export const aiService = {
   async generateMarketing(payload: MarketingPayload): Promise<MarketingResult> {
-    const { data } = await apiClient.post<MarketingResult>('/ai/marketing/generate', payload);
-    return data;
+    const { data } = await apiClient.post<any>('/ai/marketing/generate', payload);
+    return {
+      caption: data.caption || '',
+      hashtags: Array.isArray(data.hashtags) ? data.hashtags.join(' ') : data.hashtags || '',
+      titleSuggestions: data.titleSuggestions || data.title_suggestions || data.titles || [],
+    };
   },
 
   async sendChatbotMessage(message: string, customerType = 'parent'): Promise<ChatbotResult> {

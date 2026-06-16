@@ -41,7 +41,7 @@ export const TutorDetailPage: React.FC = () => {
       const refreshed = await tutorsService.getById(id);
       setTutor(refreshed || tutor);
     } catch (error) {
-      alert('Không thể phân tích CV. Kiểm tra backend hoặc OPENAI_API_KEY.');
+      alert('Không thể phân tích CV. Kiểm tra backend hoặc GEMINI_API_KEY.');
     } finally {
       setIsAnalyzing(false);
     }
